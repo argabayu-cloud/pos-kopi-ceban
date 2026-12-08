@@ -464,7 +464,8 @@ function setupEvents() {
     if (state.table) toggleCart();
   });
   $("#backToTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-  $$("[data-close-cart]").forEach(button => button.addEventListener("click", closeCart));
+  $("#closeCartButton").addEventListener("click", closeCart);
+  $(".drawer-backdrop").addEventListener("click", closeCart);
   $$('input[name="payment"]').forEach(input => input.addEventListener("change", event => {
     if (event.target.value === "Cash") clearPaymentProof();
     else updateCheckoutPaymentUI();
