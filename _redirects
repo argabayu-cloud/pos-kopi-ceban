@@ -1,3 +1,6 @@
-/         /page/index.html    200
-/admin    /page/admin.html    200
-/qr       /page/qr-meja.html  200
+/              /page/index.html    200
+/index.html    /page/index.html    200
+/admin         /page/admin.html    200
+/admin.html    /page/admin.html    200
+/qr            /page/qr-meja.html  200
+/qr-meja.html  /page/qr-meja.html  200
