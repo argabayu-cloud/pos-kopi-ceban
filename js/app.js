@@ -227,6 +227,24 @@ function closeModal(modal) {
   modal.setAttribute("aria-hidden", "true");
 }
 
+function openCart() {
+  openModal($("#cartDrawer"));
+  $("#openCart").setAttribute("aria-expanded", "true");
+}
+
+function closeCart() {
+  closeModal($("#cartDrawer"));
+  $("#openCart").setAttribute("aria-expanded", "false");
+}
+
+function toggleCart() {
+  if ($("#cartDrawer").classList.contains("open")) {
+    closeCart();
+  } else {
+    openCart();
+  }
+}
+
 function showToast(message) {
   const toast = $("#toast");
   toast.textContent = message;
@@ -377,7 +395,7 @@ async function createOrder(payment) {
     $("#checkoutForm").reset();
     saveCart(state.cart, state.table);
     renderCart();
-    closeModal($("#cartDrawer"));
+    closeCart();
     showTracker(state.pendingOrder);
     subscribeToOrderStatus(order.id);
   } catch (error) {
@@ -442,10 +460,10 @@ function updateTrackerSteps(status) {
 
 function setupEvents() {
   $("#openCart").addEventListener("click", () => {
-    if (state.table) openModal($("#cartDrawer"));
+    if (state.table) toggleCart();
   });
   $("#backToTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-  $$("[data-close-cart]").forEach(button => button.addEventListener("click", () => closeModal($("#cartDrawer"))));
+  $$("[data-close-cart]").forEach(button => button.addEventListener("click", closeCart));
   $$('input[name="payment"]').forEach(input => input.addEventListener("change", updateCheckoutPaymentUI));
   $("#paymentProofInput").addEventListener("change", handlePaymentProofSelection);
   $("#replacePaymentProof").addEventListener("click", () => $("#paymentProofInput").click());
