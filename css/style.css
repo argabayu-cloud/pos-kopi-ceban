@@ -503,6 +503,9 @@ button { cursor: pointer; }
 .payment-proof-panel > img { display: block; width: 100%; max-height: 65vh; margin-top: 18px; object-fit: contain; background: white; }
 .takeaway-form { display: grid; gap: 15px; margin-top: 24px; }
 .takeaway-form > label { display: block; font-size: 10px; font-weight: 700; letter-spacing: .06em; }
+.takeaway-qris-confirmation[hidden] { display: none; }
+.takeaway-qris-confirmation label { display: flex; align-items: flex-start; gap: 8px; font-size: 10px; line-height: 1.5; }
+.takeaway-qris-confirmation input { flex: 0 0 auto; margin: 2px 0 0; }
 .takeaway-form input[type="text"], .takeaway-form input[type="number"], .takeaway-form select {
   width: 100%;
   height: 46px;

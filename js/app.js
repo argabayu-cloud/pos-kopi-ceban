@@ -265,7 +265,8 @@ function compressPaymentProof(file) {
           reject(new Error("Gambar bukti pembayaran tidak memiliki ukuran yang valid."));
           return;
         }
-        const scale = Math.min(1, 600 / image.naturalWidth);
+        const longestSide = Math.max(image.naturalWidth, image.naturalHeight);
+        const scale = Math.min(1, 600 / longestSide);
         const canvas = document.createElement("canvas");
         canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
         canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -464,7 +465,10 @@ function setupEvents() {
   });
   $("#backToTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   $$("[data-close-cart]").forEach(button => button.addEventListener("click", closeCart));
-  $$('input[name="payment"]').forEach(input => input.addEventListener("change", updateCheckoutPaymentUI));
+  $$('input[name="payment"]').forEach(input => input.addEventListener("change", event => {
+    if (event.target.value === "Cash") clearPaymentProof();
+    else updateCheckoutPaymentUI();
+  }));
   $("#paymentProofInput").addEventListener("change", handlePaymentProofSelection);
   $("#replacePaymentProof").addEventListener("click", () => $("#paymentProofInput").click());
   $("#removePaymentProof").addEventListener("click", clearPaymentProof);

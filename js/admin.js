@@ -52,6 +52,28 @@ function toDatabaseStatus(status) {
   })[status] || status;
 }
 
+function getLocalTodayRange(now = new Date()) {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const end = new Date(start);
+  end.setHours(23, 59, 59, 999);
+  return { startISO: start.toISOString(), endISO: end.toISOString() };
+}
+
+function getPaymentProofStoragePath(publicUrl) {
+  if (!publicUrl) return null;
+  const parsedUrl = new URL(publicUrl);
+  const projectUrl = new URL(SUPABASE_URL);
+  const bucketPath = "/storage/v1/object/public/payment-proofs/";
+  if (parsedUrl.origin !== projectUrl.origin || !parsedUrl.pathname.startsWith(bucketPath)) {
+    throw new Error("URL bukti pembayaran bukan berasal dari bucket payment-proofs proyek ini.");
+  }
+  const storagePath = decodeURIComponent(parsedUrl.pathname.slice(bucketPath.length));
+  if (!storagePath.startsWith("proofs/") || storagePath.length <= "proofs/".length) {
+    throw new Error("Path bukti pembayaran tidak valid untuk dihapus.");
+  }
+  return storagePath;
+}
+
 async function loadOrders() {
   try {
     const { data, error } = await supabaseClient
@@ -163,7 +185,9 @@ function updateRecap(orders) {
         <span class="completed-order-id" data-label="ID Pesanan">${escapeHtml(order.id)}</span>
         <span class="completed-order-name" data-label="Nama">${escapeHtml(order.customer)}</span>
         <span data-label="Tipe / Meja">${order.orderType === "Dine-In" ? `Table ${escapeHtml(order.table)}` : "TAKEAWAY"}</span>
-        <span data-label="Metode Bayar">${escapeHtml(order.payment)}</span>
+        <span data-label="Metode Bayar">${order.payment === "QRIS"
+          ? (order.paymentProof ? "QRIS · verifikasi bukti" : "Lunas via QRIS (Kasir)")
+          : escapeHtml(order.payment)}</span>
         <span class="completed-order-total" data-label="Total">${rupiah(Number(order.total) || 0)}</span>
       </div>
     `).join("")}
@@ -182,7 +206,7 @@ function renderOrders() {
       <div class="order-meta">
         <span>${escapeHtml(order.customer)}</span>
         <span>${order.orderType === "Dine-In" ? `Table ${escapeHtml(order.table)}` : "TAKEAWAY"}</span>
-        <span>${order.payment === "QRIS" ? (order.paymentProof ? "QRIS · verifikasi bukti" : "Lunas via QRIS") : "Bayar Cash"}</span>
+        <span>${order.payment === "QRIS" ? (order.paymentProof ? "QRIS · verifikasi bukti" : "Lunas via QRIS (Kasir)") : "Bayar Cash"}</span>
       </div>
       <div class="order-items">
         ${(order.items || []).map(item => `
@@ -237,9 +261,13 @@ function setupEvents() {
 
   $("#newTakeawayOrder").addEventListener("click", () => {
     $("#takeawayOrderForm").reset();
+    updateTakeawayQrisConfirmation();
     openModal($("#takeawayModal"));
     $("#walkinCustomer").focus();
   });
+  $$('input[name="walkinPayment"]').forEach(input =>
+    input.addEventListener("change", updateTakeawayQrisConfirmation)
+  );
   $$("[data-close-takeaway]").forEach(button => button.addEventListener("click", () => closeModal($("#takeawayModal"))));
   $("#takeawayOrderForm").addEventListener("submit", async event => {
     event.preventDefault();
@@ -250,6 +278,10 @@ function setupEvents() {
     const payment = $('input[name="walkinPayment"]:checked', form)?.value;
     if (!customer || !item || !Number.isInteger(quantity) || quantity < 1 || !payment) {
       showToast("Periksa nama, menu, jumlah, dan metode pembayaran.");
+      return;
+    }
+    if (payment === "QRIS" && !$("#walkinQrisVerified").checked) {
+      showToast("Konfirmasi pembayaran QRIS yang sudah diverifikasi kasir.");
       return;
     }
 
@@ -311,16 +343,47 @@ function setupEvents() {
     $("#paymentProofModalImage").removeAttribute("src");
   }));
   $("#resetTodayOrders").addEventListener("click", async () => {
-    if (!window.confirm("Hapus semua data pesanan? Tindakan ini tidak dapat dibatalkan.")) return;
+    if (!window.confirm("Hapus semua pesanan hari ini beserta bukti pembayaran QRIS? Tindakan ini tidak dapat dibatalkan.")) return;
+    const { startISO, endISO } = getLocalTodayRange();
     try {
-      const { error } = await supabaseClient.from("orders").delete().neq("id", "");
-      if (error) throw error;
+      const { data: todayOrders, error: selectError } = await supabaseClient
+        .from("orders")
+        .select("payment_proof")
+        .gte("created_at", startISO)
+        .lte("created_at", endISO);
+      if (selectError) throw selectError;
+
+      const proofPaths = [...new Set(todayOrders
+        .map(order => getPaymentProofStoragePath(order.payment_proof))
+        .filter(Boolean))];
+      if (proofPaths.length) {
+        const { error: storageError } = await supabaseClient.storage
+          .from("payment-proofs")
+          .remove(proofPaths);
+        if (storageError) throw storageError;
+      }
+
+      const { error: deleteError } = await supabaseClient
+        .from("orders")
+        .delete()
+        .gte("created_at", startISO)
+        .lte("created_at", endISO);
+      if (deleteError) throw deleteError;
       await loadOrders();
     } catch (error) {
       console.error("Gagal menghapus data pesanan.", error);
       showToast("Data pesanan gagal dihapus.");
     }
   });
+}
+
+function updateTakeawayQrisConfirmation() {
+  const isQris = $('input[name="walkinPayment"]:checked')?.value === "QRIS";
+  const confirmation = $("#walkinQrisConfirmation");
+  const checkbox = $("#walkinQrisVerified");
+  confirmation.hidden = !isQris;
+  checkbox.required = isQris;
+  if (!isQris) checkbox.checked = false;
 }
 
 async function updateOrderStatus(orderId, status) {
