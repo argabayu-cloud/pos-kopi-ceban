@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F6F2EA">
+    <title>Admin / Kasir — Kopi Ceban</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+  <body class="admin-page admin-locked">
+    <section class="admin-login-screen" id="adminLoginScreen" aria-labelledby="adminLoginTitle">
+      <form class="admin-login-card" id="adminPinForm">
+        <p class="eyebrow">KOPI CEBAN · STAFF ACCESS</p>
+        <h1 id="adminLoginTitle">Kasir login</h1>
+        <label for="adminPin">PIN Kasir</label>
+        <input id="adminPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="••••••••" required>
+        <p class="form-error" id="adminPinError" aria-live="polite"></p>
+        <button class="primary-button" type="submit">Buka Dashboard <span>→</span></button>
+      </form>
+    </section>
+
+    <main>
+      <section class="dashboard" id="adminDashboard" aria-labelledby="dashboardTitle">
+        <div class="dashboard-header">
+          <div>
+            <p class="eyebrow">KOPI CEBAN · LIVE FLOOR</p>
+            <h2 id="dashboardTitle">Admin / Kasir</h2>
+          </div>
+          <div class="dashboard-actions">
+            <a class="secondary-button qr-page-link" href="qr-meja.html">QR Code Meja</a>
+            <button class="secondary-button admin-lock-button" type="button" id="lockAdmin">Kunci Layar</button>
+          </div>
+        </div>
+        <div class="dashboard-kpis" aria-live="polite">
+          <article class="kpi-card"><span>Pesanan Aktif</span><strong id="activeOrdersKpi">0</strong></article>
+          <article class="kpi-card"><span>Pesanan Selesai</span><strong id="completedOrdersKpi">0</strong></article>
+          <article class="kpi-card"><span>Total Pendapatan</span><strong id="todayRevenueKpi">Rp0</strong></article>
+        </div>
+        <div class="dashboard-tabs" role="tablist">
+          <button class="tab active" type="button" data-tab="orders">Pesanan masuk <span id="orderBadge">0</span></button>
+          <button class="tab" type="button" data-tab="recap">Rekap Hari Ini</button>
+        </div>
+        <div class="dashboard-content">
+          <div class="tab-pane active" id="ordersPane">
+            <div class="orders-toolbar">
+              <span>Pesanan aktif dan pesanan baru</span>
+              <button class="new-takeaway-order-button" type="button" id="newTakeawayOrder">+ Pesanan Takeaway</button>
+            </div>
+            <div class="orders-list" id="ordersList"></div>
+          </div>
+          <div class="tab-pane" id="recapPane">
+            <div class="recap-header">
+              <div><p class="eyebrow">DAILY SUMMARY</p><h3>Rekap Hari Ini</h3></div>
+              <button class="reset-today-button" type="button" id="resetTodayOrders">Reset Data Hari Ini</button>
+            </div>
+            <div class="payment-summary-grid">
+              <article class="summary-card"><span>Pembayaran Cash</span><strong id="todayCashTotal">Rp0</strong></article>
+              <article class="summary-card"><span>Pembayaran QRIS</span><strong id="todayQrisTotal">Rp0</strong></article>
+            </div>
+            <section class="recap-section">
+              <h4>Penjualan per Menu</h4>
+              <div class="menu-sales-list" id="todayMenuSales"></div>
+            </section>
+            <section class="recap-section">
+              <h4>Riwayat Pesanan Selesai</h4>
+              <div class="completed-orders-list" id="todayCompletedOrders"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal" id="takeawayModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-takeaway></div>
+      <section class="takeaway-panel" role="dialog" aria-modal="true" aria-labelledby="takeawayTitle">
+        <div class="drawer-header">
+          <div><p class="eyebrow">WALK-IN ORDER</p><h2 id="takeawayTitle">Pesanan Takeaway</h2></div>
+          <button class="icon-button" type="button" data-close-takeaway aria-label="Close takeaway form">×</button>
+        </div>
+        <form class="takeaway-form" id="takeawayOrderForm">
+          <label for="walkinCustomer">Nama Pelanggan
+            <input id="walkinCustomer" name="customer" type="text" autocomplete="name" required>
+          </label>
+          <label for="walkinItem">Pilih Menu
+            <select id="walkinItem" name="item" required></select>
+          </label>
+          <label for="walkinQuantity">Jumlah
+            <input id="walkinQuantity" name="quantity" type="number" min="1" step="1" value="1" required>
+          </label>
+          <fieldset>
+            <legend>Metode Pembayaran</legend>
+            <div class="payment-options">
+              <label><input type="radio" name="walkinPayment" value="Cash" checked><span><b>Cash</b><small>Pay at counter</small></span></label>
+              <label><input type="radio" name="walkinPayment" value="QRIS"><span><b>QRIS</b><small>Scan & pay</small></span></label>
+            </div>
+          </fieldset>
+          <button class="primary-button" type="submit">Tambahkan Pesanan <span>→</span></button>
+        </form>
+      </section>
+    </div>
+    <div class="modal" id="paymentProofModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close-payment-proof></div>
+      <section class="payment-proof-panel" role="dialog" aria-modal="true" aria-labelledby="paymentProofTitle">
+        <div class="drawer-header">
+          <div><p class="eyebrow">QRIS PAYMENT PROOF</p><h2 id="paymentProofTitle">Bukti Pembayaran</h2></div>
+          <button class="icon-button" type="button" data-close-payment-proof aria-label="Tutup bukti pembayaran">×</button>
+        </div>
+        <img id="paymentProofModalImage" alt="Bukti pembayaran QRIS pelanggan">
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="../js/admin.js"></script>
+  </body>
+</html>

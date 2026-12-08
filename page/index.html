@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F6F2EA">
+    <title>Aplikasi Web Self-Service Order & Digital Menu — Kopi Ceban</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+  <body>
+    <header class="navbar" id="siteHeader">
+      <a class="brand" href="#top" aria-label="Kopi Ceban home">
+        <div class="brand-circle">
+          <img src="../img/logo-ceban.jpg" alt="Logo Kopi Ceban">
+        </div>
+        <span class="brand-name">Kopi <span>Ceban</span></span>
+      </a>
+      <nav class="header-actions" aria-label="Main navigation">
+        <div class="table-badge takeaway" id="tableBadge" role="status" aria-label="Order type" aria-live="polite">
+          <span id="tableLabel">CATALOG</span>
+          <strong id="tableNumber">--</strong>
+        </div>
+        <button class="cart-button" id="openCart" type="button" aria-label="Open cart">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4h2l2.1 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L20.5 8H7"></path>
+            <circle cx="10" cy="19" r="1"></circle><circle cx="17" cy="19" r="1"></circle>
+          </svg>
+          <span id="cartCount">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">SLOW BAR · SMALL BATCH · EVERY DAY</p>
+          <h1>Coffee, in its<br><em>honest hour.</em></h1>
+          <p class="hero-intro">Thoughtfully roasted, precisely brewed, and served exactly where you are.</p>
+          <a class="hero-cta" href="#menu">Explore the menu <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-art" id="heroArt" aria-hidden="true">
+          <svg class="steam" viewBox="0 0 260 220">
+            <path class="steam-a" d="M112 210c-22-28 25-48 2-78-16-21-5-43 13-60"></path>
+            <path class="steam-b" d="M150 210c-18-32 30-47 7-82-13-20 1-43 16-55"></path>
+            <path class="steam-c" d="M78 208c-12-23 16-35 4-58"></path>
+          </svg>
+          <div class="hero-photo-frame">
+            <img id="heroImage" src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85" alt="Fresh pour-over coffee" class="hero-photo">
+          </div>
+          <svg class="roastery-crest" viewBox="0 0 160 160">
+            <defs><path id="crestPath" d="M80,80 m-48,0 a48,48 0 1,1 96,0 a48,48 0 1,1 -96,0"></path></defs>
+            <circle cx="80" cy="80" r="62"></circle>
+            <text><textPath href="#crestPath" startOffset="0%" textLength="300" lengthAdjust="spacingAndGlyphs">KOPI CEBAN • DAILY BREW • </textPath></text>
+            <path class="crest-bean" d="M80 54c-18 9-20 38-5 51 18-8 20-38 5-51Zm-5 51c9-13 12-29 5-51"></path>
+          </svg>
+        </div>
+      </section>
+
+      <section class="menu-section" id="menu">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE DAILY LIST</p>
+            <h2>Choose your cup</h2>
+          </div>
+          <p class="menu-note">Six house favorites, prepared fresh.</p>
+        </div>
+        <aside class="order-mode-banner" id="catalogOnlyBanner" aria-live="polite">
+          <p>Untuk pemesanan Dine-In, silakan scan QR code pada meja Anda. Untuk Takeaway, silakan pesan langsung di kasir.</p>
+          <a href="?table=01#menu">Simulasi Scan Meja 01 <span aria-hidden="true">→</span></a>
+        </aside>
+        <div class="menu-grid" id="menuGrid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-main">
+        <section class="footer-identity" aria-labelledby="footerBrand">
+          <h2 class="footer-brand" id="footerBrand">Kopi Ceban</h2>
+          <p class="footer-description">Honest daily brew, crafted fresh to your table.</p>
+          <address>Kopi Ceban · Indonesia</address>
+          <p class="footer-hours"><span>Open Daily</span> · 10.00 – 22.00</p>
+        </section>
+        <section class="footer-table-info" aria-labelledby="footerInfoTitle">
+          <h2 class="footer-section-title" id="footerInfoTitle">A little more for your visit</h2>
+          <p class="footer-wifi">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2.5 8.8a15 15 0 0 1 19 0M5.8 12.2a10 10 0 0 1 12.4 0M9.2 15.6a5 5 0 0 1 5.6 0"></path>
+              <circle cx="12" cy="19" r="1"></circle>
+            </svg>
+            <span>Wi-Fi: <strong>KopiCeban_Guest</strong><br>Pass: <strong>ceban10k</strong></span>
+          </p>
+          <p class="footer-help">Butuh bantuan atau pesanan khusus? Silakan hubungi barista di kasir.</p>
+        </section>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copyright">
+          <p>© 2026 Kopi Ceban</p>
+        </div>
+        <button class="back-to-top" id="backToTop" type="button">
+          Back to Top
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 19V5m-6 6 6-6 6 6"></path>
+          </svg>
+        </button>
+      </div>
+    </footer>
+
+    <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+      <div class="drawer-backdrop" data-close-cart></div>
+      <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+        <div class="drawer-header">
+          <div><p class="eyebrow">YOUR ORDER</p><h2 id="cartTitle">The cart</h2></div>
+          <button class="icon-button" type="button" data-close-cart aria-label="Close cart">×</button>
+        </div>
+        <div class="cart-items" id="cartItems"></div>
+        <div class="cart-empty" id="cartEmpty">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 15h28l-3 19H13l-3-19Zm7 0c0-5 3-8 7-8s7 3 7 8"></path></svg>
+          <p>Your cup is waiting.</p>
+        </div>
+        <form class="checkout-form" id="checkoutForm">
+          <label>Customer name
+            <input id="customerName" name="customerName" type="text" autocomplete="name" placeholder="Your name" required>
+          </label>
+          <div class="checkout-order-type">
+            <span>Order type</span>
+            <strong id="checkoutOrderType">Takeaway</strong>
+            <small id="tableScanNote">Scan QR code pada meja untuk memesan Dine-In.</small>
+          </div>
+          <fieldset>
+            <legend>Payment method</legend>
+            <div class="payment-options">
+              <label><input type="radio" name="payment" value="Cash" checked><span><b>Cash</b><small>Pay at counter</small></span></label>
+              <label><input type="radio" name="payment" value="QRIS"><span><b>QRIS</b><small>Scan & pay</small></span></label>
+            </div>
+          </fieldset>
+          <section class="customer-qris-panel" id="qrisPaymentPanel" hidden aria-label="QRIS payment">
+            <div class="customer-qris-heading">
+              <span>Scan untuk membayar</span>
+              <strong id="qrisPaymentTotal">Rp0</strong>
+            </div>
+            <div class="customer-qris-code">
+              <img src="../img/qris-ceban.png" alt="QRIS Kopi Ceban">
+              <a href="../img/qris-ceban.png" download="QRIS-Kopi-Ceban.png">Download QRIS</a>
+            </div>
+            <p class="proof-section-label">Upload bukti pembayaran</p>
+            <input class="proof-file-input" id="paymentProofInput" type="file" accept="image/*">
+            <label class="proof-upload-area" id="paymentProofUploadArea" for="paymentProofInput">
+              <strong>Upload bukti pembayaran</strong>
+              <small>Format gambar apa pun · maksimal 600 px</small>
+            </label>
+            <div class="payment-proof-preview" id="paymentProofPreview" hidden>
+              <img id="paymentProofPreviewImage" alt="Preview bukti pembayaran QRIS">
+              <div class="payment-proof-actions">
+                <button type="button" id="replacePaymentProof">Ganti bukti</button>
+                <button type="button" id="removePaymentProof">Hapus</button>
+              </div>
+            </div>
+          </section>
+          <p class="qris-proof-hint" id="qrisProofHint" hidden>Unggah bukti pembayaran QRIS untuk memunculkan tombol pesan</p>
+          <div class="cart-total"><span>Total</span><strong id="cartTotal">Rp0</strong></div>
+          <button class="primary-button" id="checkoutButton" type="submit">Place order <span>→</span></button>
+        </form>
+      </div>
+    </aside>
+
+    <section class="tracker-toast" id="trackerToast" aria-live="polite" aria-hidden="true">
+      <button class="icon-button tracker-close" type="button" id="closeTracker" aria-label="Close tracker">×</button>
+      <p class="eyebrow" id="trackerEyebrow">PAYMENT CONFIRMED</p>
+      <h3>Pembayaran dikonfirmasi, harap menunggu pesanan</h3>
+      <div class="tracker-card">
+        <div class="tracker-meta"><span id="trackerOrderId">ORDER #000</span><strong id="trackerStatus">Received</strong></div>
+        <div class="tracker-steps">
+          <div class="step active" data-step="Received"><span>1</span><small>Received</small></div>
+          <div class="track-line"><i></i></div>
+          <div class="step" data-step="Preparing"><span>2</span><small>Preparing</small></div>
+          <div class="track-line"><i></i></div>
+          <div class="step" data-step="Ready"><span>3</span><small>Ready</small></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="../js/app.js"></script>
+  </body>
+</html>
