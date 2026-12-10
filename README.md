@@ -4,8 +4,6 @@ Aplikasi web **Self-Service Ordering**, **QR Table Digital Menu**, dan **Point-o
 
 🔗 **Live Demo:** [pos-kopi-ceban.netlify.app](https://pos-kopi-ceban.netlify.app)
 
-![Preview Aplikasi](./docs/preview.png)
-
 ---
 
 ## ✨ Fitur Utama
